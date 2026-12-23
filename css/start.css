@@ -1,0 +1,36 @@
+html{scroll-behavior:smooth}body{overflow-x:hidden}
+h2{font:400 clamp(38px,6.2vw,88px)/1 Shrikhand,serif;text-wrap:balance}
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;overflow:hidden}
+.hero canvas{height:100svh;aspect-ratio:var(--ar,.9);max-width:62vw;display:block;touch-action:pan-y;cursor:crosshair;border-left:1.5px solid var(--line)}
+.say{padding:40px 4vw 110px 5vw}
+h1{font-size:clamp(64px,10vw,180px);line-height:.92;margin-left:-.03em}
+h1 span{display:inline-block;color:var(--f,#fff);-webkit-text-stroke:2px var(--line);paint-order:stroke fill;transition:color .7s,-webkit-text-stroke-color .7s}h1 span.on{-webkit-text-stroke-color:var(--f)}h1 span.on.pale{-webkit-text-stroke-color:var(--line)}
+.say p{font-size:clamp(20px,1.75vw,27px);line-height:1.3;max-width:23em;margin:26px 0 24px;text-wrap:pretty}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.act.mid{justify-content:center;margin-top:44px}.big2,.rest{min-height:54px;font-size:19px;padding:0 22px;border-radius:13px;text-decoration:none}
+.wave{position:relative;padding:clamp(90px,11vw,170px) 5vw clamp(80px,9vw,140px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(22px,2.6vw,38px)}
+.wash{background:var(--wash)}
+.edge{position:absolute;left:0;top:0;width:100%;height:clamp(40px,6vw,90px);translate:0 -50%;overflow:visible;pointer-events:none;z-index:1}.edge path{vector-effect:non-scaling-stroke}
+.num{position:absolute;left:5vw;top:clamp(56px,7vw,104px);font-style:normal;font-weight:500;font-size:24px;color:var(--line)}
+.one{font-size:clamp(19px,1.6vw,24px);max-width:34em;text-wrap:balance}
+.wipe{position:relative;width:min(92vw,760px)}.wipe canvas{width:100%;display:block;background:#fff;outline:1.5px solid var(--line)}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}.wipe:focus-within{outline:3px solid var(--line);outline-offset:5px}
+.thumbs{display:flex;gap:12px}.thumbs button{width:72px;height:86px;background:center/cover;border:1.5px solid var(--line);border-radius:4px;transition:scale .5s var(--amogh-spring,ease)}.thumbs button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}.thumbs button:hover{scale:1.05}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,26px);width:100%;max-width:1500px}.four button{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-weight:600;font-size:18px;line-height:1.2}.four canvas{width:100%;display:block;outline:1.5px solid var(--line);transition:scale .5s var(--amogh-spring,ease)}.four button:hover canvas{scale:1.02}.four .pots{display:flex;padding:0 2px 2px 0}.four .pot{width:clamp(28px,3.2vw,46px);height:clamp(28px,3.2vw,46px)}
+.mixer{display:grid;grid-template-columns:1fr minmax(220px,360px) 1fr;align-items:center;gap:clamp(18px,4vw,70px);width:100%;max-width:1240px}
+.tubes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;justify-items:center}
+.tube{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:16px;transition:scale .5s var(--amogh-spring,ease)}.tube:active{scale:.9 .96;transition-duration:.06s}.tube svg{width:clamp(48px,5vw,72px);overflow:visible}.tube svg *{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round}
+.bowl{position:relative;aspect-ratio:1}.bowl svg{width:100%;display:block}.bowl .rim{fill:#fff;stroke:var(--line);stroke-width:2.5}.bowl b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(60px,8vw,110px) Shrikhand,serif}
+.told{text-align:left;font-size:clamp(20px,1.9vw,27px);line-height:1.25;font-weight:600;display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-height:120px;justify-content:center}.told button{font-size:17px}
+#trace .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;width:100%;max-width:1240px}figure{margin:0}figure svg{width:100%;max-width:340px;stroke:var(--line);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;fill:none}figure .p{fill:#fff}figure .f{fill:var(--soft)}figure text{font:600 12px "Anek Latin";fill:var(--ink);stroke:none}figure .draw path{stroke:var(--ink)}.draw.wait path{opacity:0}figcaption{font-size:clamp(18px,1.5vw,22px);line-height:1.3;margin-top:12px;text-wrap:balance}
+.glow{filter:drop-shadow(0 0 9px #fff)}
+.go2 path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:pen .7s ease-in-out forwards}@keyframes pen{1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.last{align-items:flex-start;text-align:left;padding-bottom:150px}now-you-know{max-width:min(1100px,86vw);font-size:clamp(22px,2.6vw,38px);line-height:1.22;margin-left:clamp(0px,5vw,90px)}now-you-know h2{margin-bottom:.4em}now-you-know p{text-wrap:balance}
+.folds{width:min(860px,100%);margin:20px 0 0 clamp(0px,5vw,90px)}details{border-top:1.5px solid var(--line)}details:last-child{border-bottom:1.5px solid var(--line)}summary{cursor:pointer;font-size:21px;font-weight:650;padding:14px 0;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:28px;line-height:1}details[open] summary::after{content:"−"}details ul{margin:0 0 20px;padding-left:1.1em;font-size:18px;max-width:40em}li{margin:.35em 0}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start}.hero canvas{order:-1;width:100%;height:auto;max-height:58svh;max-width:none;aspect-ratio:auto;height:58svh;border-left:0;border-bottom:1.5px solid var(--line)}
+  .say{padding:0 20px 96px;margin-top:-.2em}h1{font-size:min(21.5vw,13svh);margin-top:-.42em;position:relative;pointer-events:none}.say p{margin:14px 0 16px;font-size:19px}
+  .num{font-size:20px;left:20px}.wave{padding-left:20px;padding-right:20px}
+  .folds,now-you-know{margin-left:0}.told{order:1}.bowl{order:2}
+  .four{grid-template-columns:1fr 1fr;gap:26px 14px}.mixer{grid-template-columns:1fr;gap:26px}.bowl{width:min(66vw,280px);margin:auto}.told{align-items:center;text-align:center;min-height:130px}.tubes{order:0;gap:16px 24px}.tube svg{width:56px}
+  #trace .ways{grid-template-columns:1fr;gap:34px}figure svg{max-width:270px}
+}

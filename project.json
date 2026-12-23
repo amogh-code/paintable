@@ -1,0 +1,17 @@
+{
+  "title": "Paintable",
+  "words": "Paint tracer",
+  "what": ["Give it any picture and it becomes a numbered sheet you can trace and paint.", "Show it a photo of your paints and every number becomes a recipe you can actually mix, like six parts white and one part brown. It handles faces, pets, flowers and simple drawings."],
+  "pictures": [
+    { "src": "shots/hero.jpg", "say": "Rub it and it takes paint" },
+    { "src": "shots/numbers.jpg", "say": "A face, traced and numbered" },
+    { "src": "shots/four.jpg", "say": "One girl, four paint boxes" },
+    { "src": "shots/paints.jpg", "say": "It finds paints in a photo" },
+    { "src": "shots/finished.jpg", "say": "What you will end up with" }
+  ],
+  "use": ["Choose a picture. Clear light and one main thing work best.", "Add your paints. Take a photo of them, type their names, or skip this and let it choose colours.", "Trace it. Print at real size, trace off a glowing screen, or look through your phone's camera.", "Paint by number. Tap a number in the key to see every place it goes."],
+  "built": ["The picture is calmed into flat patches while its edges stay sharp, then cut into shapes a brush can really paint.", "It finds faces and draws eyes and lips finer than everything else.", "Hundreds of mixes of your paints are tried, using the way real pigments soak up light, and the set that brings the picture closest is kept.", "Every border is walked once and smoothed once, so neighbouring shapes share the same line, on screen and in print."],
+  "stack": [{ "name": "Web Worker and Canvas", "why": "all the tracing happens on your device" }, { "name": "spectral.js", "why": "pigment data for mixing paint instead of light" }, { "name": "MediaPipe Face Landmarker", "why": "finds eyes and lips, on your device" }],
+  "limits": ["Recipes are a starting point, because brands differ in strength.", "The paint reader has been tested on made-up photos of tubes and dabs, not yet on many real ones.", "Tracing through the camera needs a steady stand."],
+  "know": ["Twenty-three flat colours are enough for a Vermeer. Your eye blends the rest.", "White and blue alone can paint a portrait. Light and dark matter more than colour.", "One part brown in twelve parts white is already the light side of her face."]
+}
