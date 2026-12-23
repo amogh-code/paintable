@@ -1,6 +1,7 @@
 {
   "title": "Paintable",
   "words": "Paint tracer",
+  "play": "studio.html",
   "what": ["Give it any picture and it becomes a numbered sheet you can trace and paint.", "Show it a photo of your paints and every number becomes a recipe you can actually mix, like six parts white and one part brown. It handles faces, pets, flowers and simple drawings."],
   "pictures": [
     { "src": "shots/hero.jpg", "say": "Rub it and it takes paint" },
