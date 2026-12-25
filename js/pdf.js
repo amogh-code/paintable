@@ -1,5 +1,5 @@
 /* Writes a PDF with real curves at real size, so a print measures what it says. */
-import { arcTo, regionTo, WEIGHTS } from './sheet.js';
+import { arcTo, regionTo, WEIGHTS } from './sheet.js'; import { linePen } from './stencil.js';
 const n = v => (Math.round(v * 100) / 100).toString(), PT = 72 / 25.4;
 const rgb = h => { const v = parseInt(h.slice(1), 16); return `${n((v >> 16) / 255)} ${n(((v >> 8) & 255) / 255)} ${n((v & 255) / 255)}`; };
 const esc = s => s.replace(/’/g, '\\222').replace(/[^\x20-\x7e]/g, '').replace(/([()])/g, '\\$1').replace(/\\\\222/g, '\\222');
@@ -18,8 +18,9 @@ const digits = s => s.length * 0.556;
 export async function makePDF(sheet, o) { // o: page [w,h] mm, ink, numInk, numbers, mirror, grid, floor, key [{hex,num,text}], title, colour
   const mm = 1 / sheet.mm, W = sheet.w * mm, H = sheet.h * mm, M = 10, lap = 10, { pw, ph, cols, rows, one } = layout(W, H, o.page), uw = pw - 2 * M, uh = ph - 2 * M;
   // the drawing itself, once, in sheet units
-  const L = WEIGHTS.map(() => new Pen()), f = sheet.arcs.force; for (let i = 0; i < f.length; i++) { if (f[i] < (o.floor || 0)) continue; arcTo(sheet, i, L[f[i] >= WEIGHTS[0][0] ? 0 : f[i] >= WEIGHTS[1][0] ? 1 : 2]); }
-  let art = `1 J 1 j ${rgb(o.ink)} RG\n` + L.map((p, i) => p.s.length ? `${n(0.14 * sheet.mm * WEIGHTS[i][1])} w\n${p.s.join('\n')}\nS\n` : '').join('');
+  const L = WEIGHTS.map(() => new Pen()), f = o.runs ? [] : sheet.arcs.force; for (let i = 0; i < f.length; i++) { if (f[i] < (o.floor || 0)) continue; arcTo(sheet, i, L[f[i] >= WEIGHTS[0][0] ? 0 : f[i] >= WEIGHTS[1][0] ? 1 : 2]); }
+  let art = `1 J 1 j ${rgb(o.ink)} RG\n`; if (o.runs) for (const small of [false, true]) { const p = new Pen(); for (const r of o.runs) if (!!r.small === small) linePen(r.p, p, sheet.x, sheet.y); if (p.s.length) art += `${n(o.thick * sheet.mm * (small ? o.thin : 1))} w\n${p.s.join('\n')}\nS\n`; }
+  else art += L.map((p, i) => p.s.length ? `${n(0.14 * sheet.mm * WEIGHTS[i][1])} w\n${p.s.join('\n')}\nS\n` : '').join('');
   if (o.grid) { const g = Math.max(W, H) / 8 * sheet.mm; art += `${n(0.1 * sheet.mm)} w [${n(sheet.mm)} ${n(sheet.mm)}] 0 d 0.6 0.6 0.6 RG\n`; for (let x = g; x < sheet.w - 1; x += g) art += `${n(x)} 0 m ${n(x)} ${sheet.h} l S\n`; for (let y = g; y < sheet.h - 1; y += g) art += `0 ${n(y)} m ${sheet.w} ${n(y)} l S\n`; art += '[] 0 d\n'; }
   if (o.numbers) { art += `${rgb(o.numInk)} rg ${rgb(o.numInk)} RG ${n(0.1 * sheet.mm)} w\n`; for (const m of sheet.marks) { const t = String(sheet.regions.col[m.r] + 1); if (m.to) { const dx = m.to[0] - m.x, dy = m.to[1] - m.y, d = Math.hypot(dx, dy); art += `${n(m.x + dx / d * m.s * 0.62)} ${n(m.y + dy / d * m.s * 0.62)} m ${n(m.to[0])} ${n(m.to[1])} l S\n`; } art += `BT /F1 ${n(m.s)} Tf ${o.mirror ? -1 : 1} 0 0 -1 ${n(m.x - (o.mirror ? -1 : 1) * digits(t) * m.s / 2)} ${n(m.y + m.s * 0.35)} Tm (${t}) Tj ET\n`; } }
   const objs = [], add = s => { objs.push(s); return objs.length; }, enc = new TextEncoder();

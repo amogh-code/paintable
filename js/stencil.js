@@ -1,0 +1,76 @@
+/* Picture in, clean lines out. Finds the people, draws them, then draws each head again from close up. Nothing is uploaded. */
+import { faceIn, tasks } from './faces.js';
+import { svgPen } from './sheet.js';
+const here = p => new URL('../vendor/line/' + p, import.meta.url).href;
+/* big files are fetched once and kept on this device */
+async function keep(name, on) {
+  const u = here(name); let c = null; try { c = await caches.open('paintable-pencils-1'); const r = await c.match(u); if (r) return r.arrayBuffer(); } catch {}
+  const r = await fetch(u); if (!r.ok) throw new Error('fetch ' + name); const total = SIZE[name] || 0, rd = r.body.getReader(), bits = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); n += value.length; on && on(name, Math.min(1, n / total)); }
+  const b = new Blob(bits); try { c && await c.put(u, new Response(b, { headers: { 'content-type': 'application/octet-stream' } })); } catch {} return b.arrayBuffer();
+}
+const SIZE = { 'pencil.onnx': 8602686, 'people.tflite': 16371837, 'find.tflite': 7254339, 'thing.onnx': 4574861 };
+let W = null, n = 0; const wait = new Map();
+const ask = (m, pass = []) => new Promise((ok, no) => { const id = ++n; wait.set(id, [ok, no]); W.postMessage({ ...m, id }, pass); });
+let ready = null, tools = {};
+function load(say) {
+  return ready || (ready = (async () => {
+    const got = {}, big = ['pencil.onnx', 'people.tflite', 'find.tflite'], all = big.reduce((a, b) => a + SIZE[b], 0), on = (k, v) => { got[k] = v; say(`Fetching the pencils, first time only: ${Math.round(100 * big.reduce((a, b) => a + SIZE[b] * (got[b] || 0), 0) / all)}%`); };
+    const [pencil, people, find] = await Promise.all(big.map(b => keep(b, on))); say('Sharpening the pencils');
+    W = new Worker(new URL('stencil-worker.js', import.meta.url), { type: 'module' }); W.onmessage = e => { const m = e.data, w = wait.get(m.id); wait.delete(m.id); if (w) m.error ? w[0 + 1](new Error(m.error)) : w[0](m); }; W.onerror = e => { for (const w of wait.values()) w[1](new Error(e.message || 'worker')); wait.clear(); };
+    const [{ ImageSegmenter, ObjectDetector }, files] = await tasks(), base = b => ({ modelAssetBuffer: new Uint8Array(b), delegate: 'CPU' });
+    [tools.seg, tools.find] = await Promise.all([ImageSegmenter.createFromOptions(files, { baseOptions: base(people), runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }), ObjectDetector.createFromOptions(files, { baseOptions: base(find), runningMode: 'IMAGE', scoreThreshold: 0.22, categoryAllowlist: ['person'] })]);
+    const r = await ask({ do: 'start', model: pencil, slow: new URLSearchParams(location.search).has('slow') }, [pencil]); tools.gpu = r.gpu; return true;
+  })().catch(e => { ready = null; throw e; }));
+}
+const box = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+const rest = () => new Promise(r => setTimeout(r));
+
+/* what every spot is: 0 nothing, 1 hair, 2 skin, 3 face, 4 clothes, 5 things worn */
+function whatIsWhat(work, w, h, found) {
+  const none = new Float32Array(w * h).fill(1), cls = new Uint8Array(w * h);
+  const pass = (x0, y0, x1, y1) => { const k = Math.min(1, 512 / Math.max(x1 - x0, y1 - y0)), [c, g] = box(Math.max(8, Math.round((x1 - x0) * k)), Math.max(8, Math.round((y1 - y0) * k))); g.imageSmoothingQuality = 'high'; g.drawImage(work, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+    const r = tools.seg.segment(c), M = r.confidenceMasks.map(m => m.getAsFloat32Array()), mw = r.confidenceMasks[0].width, mh = r.confidenceMasks[0].height, v = new Float32Array(6);
+    for (let y = y0; y < y1; y++) { const b = Math.max(0, Math.min(mh - 1.001, (y - y0 + 0.5) * mh / (y1 - y0) - 0.5)), j = b | 0, fb = b - j; for (let x = x0; x < x1; x++) { const a = Math.max(0, Math.min(mw - 1.001, (x - x0 + 0.5) * mw / (x1 - x0) - 0.5)), i = a | 0, fa = a - i, o = j * mw + i, at = m => (m[o] * (1 - fa) + m[o + 1] * fa) * (1 - fb) + (m[o + mw] * (1 - fa) + m[o + mw + 1] * fa) * fb, p = y * w + x, z = at(M[0]); if (z >= none[p]) continue; none[p] = z; let best = 0, bv = z; if (z < 0.5) for (let c2 = 1; c2 < 6; c2++) { v[c2] = at(M[c2]); if (v[c2] > bv) { bv = v[c2]; best = c2; } } cls[p] = best; } }
+    r.close(); };
+  if (found.some(b => b.height > h * 0.45)) pass(0, 0, w, h);
+  for (const b of found) { const p = Math.round(0.14 * Math.max(b.width, b.height)); pass(Math.max(0, Math.round(b.originX - p)), Math.max(0, Math.round(b.originY - p)), Math.min(w, Math.round(b.originX + b.width + p)), Math.min(h, Math.round(b.originY + b.height + p))); }
+  return cls;
+}
+function headsIn(cls, w, h) { // islands of hair and face
+  const s = 4, W2 = Math.ceil(w / s), H2 = Math.ceil(h / s), g = new Uint8Array(W2 * H2), out = []; for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const c = cls[Math.min(h - 1, y * s + 1) * w + Math.min(w - 1, x * s + 1)]; g[y * W2 + x] = c === 1 ? 1 : c === 3 ? 3 : 0; }
+  for (let i = 0; i < g.length; i++) { if (!g[i]) continue; const st = [i]; let a = W2, b = 0, c = H2, d = 0, n2 = 0, f = 0; const t = g[i]; if (t === 3) f++; g[i] = 0; while (st.length) { const j = st.pop(), x = j % W2, y = (j / W2) | 0; n2++; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; for (const q of [x && j - 1, x < W2 - 1 && j + 1, y && j - W2, y < H2 - 1 && j + W2]) if (q !== false && q >= 0 && g[q]) { if (g[q] === 3) f++; g[q] = 0; st.push(q); } } if (n2 * s * s > w * h * 0.0003) out.push({ box: [a * s, c * s, (b - a + 1) * s, (d - c + 1) * s], n: n2, face: f / n2 }); }
+  return out.sort((a, b) => b.n - a.n).slice(0, 8);
+}
+/* work: the picture on a canvas; part(g, x, y, k) paints the original so that work spot x,y lands at 0,0 at k times the size */
+export async function makeStencil(work, part, say, small) {
+  await load(say); const w = work.width, h = work.height, [c0, g0] = box(w, h); g0.drawImage(work, 0, 0); say('Finding the people'); await rest();
+  const found = tools.find.detect(c0).detections.map(d => d.boundingBox); await rest(); const cls = found.length ? whatIsWhat(c0, w, h, found) : new Uint8Array(w * h); await rest();
+  let some = 0; for (let i = 0; i < cls.length; i += 7) if (cls[i]) some++; const people = some * 7 > w * h * 0.004;
+  say('Drawing'); const long = small ? 768 : 1024, k = long / Math.max(w, h), lw = Math.max(64, Math.round(w * k / 8) * 8), lh = Math.max(64, Math.round(h * k / 8) * 8), [, g1] = box(lw, lh); g1.imageSmoothingQuality = 'high'; g1.drawImage(work, 0, 0, lw, lh);
+  const px = g1.getImageData(0, 0, lw, lh).data, { map: line } = await ask({ do: 'look', rgba: px, w: lw, h: lh, W: w, H: h }, [px.buffer]); let sal = null;
+  if (!people) { const [, g2] = box(320, 320); g2.imageSmoothingQuality = 'high'; g2.drawImage(work, 0, 0, 320, 320); const p2 = g2.getImageData(0, 0, 320, 320).data, model = tools.thing ? null : await keep('thing.onnx'); tools.thing = true; sal = (await ask({ do: 'main', rgba: p2, model, W: w, H: h }, model ? [p2.buffer, model] : [p2.buffer])).map; }
+  const heads = []; if (people) { const list = headsIn(cls, w, h); let i = 0; for (const H of list) { i++; say(list.length > 1 ? `Drawing face ${i} of ${list.length}` : 'Drawing the face'); await rest();
+    const [x, y, bw, bh] = H.box, side = Math.min(Math.max(bw, bh) * 1.36, w, h), x0 = Math.max(0, Math.min(w - side, x + bw / 2 - side / 2)), y0 = Math.max(0, Math.min(h - side, y + bh / 2 - side / 2)), D = small ? 448 : 512, [c3, g3] = box(D, D); g3.save(); part(g3, x0, y0, D / side); g3.restore();
+    let face = null; if (H.face > 0.1) try { face = await faceIn(c3); } catch {} const rgba = g3.getImageData(0, 0, D, D).data, copy = rgba.slice(), { map } = await ask({ do: 'look', rgba: copy, w: D, h: D, W: D, H: D }, [copy.buffer]);
+    heads.push({ box: H.box, x: x0, y: y0, k: side / D, w: D, h: D, line: map, rgba, face }); } }
+  say('Cleaning up the lines'); const r = await ask({ do: 'draw', q: { w, h, line, cls, sal, heads } }); return { w, h, lines: r.lines, people, gpu: tools.gpu };
+}
+
+/* ---------- what shows, after the sliders and the rubber ---------- */
+export function visible(D, { few, around, edits }) { // few 0 (every line) .. 10 (hardly any)
+  const cut = 0.26 * Math.pow(2, (few - 5) / 1.7), out = [], held = around !== 'none', all = around === 'all';
+  const E = edits.map(e => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of e.p) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return { ...e, a: a - e.r, b: b - e.r, c: c + e.r, d: d + e.r }; });
+  const hit = (e, x, y) => { if (x < e.a || y < e.b || x > e.c || y > e.d) return false; const P = e.p, r2 = e.r * e.r; for (let i = 0; i < P.length; i++) { const [ax, ay] = P[Math.max(0, i - 1)], [bx, by] = P[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0; if ((ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2 < r2) return true; } return false; };
+  for (const l of D.lines) { const k = l.p.length / 2, base = (l.kind === 'around' ? all && l.need >= cut * 0.8 : l.kind === 'held' ? held : l.need >= cut) ? 1 : 0; if (!base && !E.length) continue; const m = new Uint8Array(k).fill(base); let any = base;
+    for (const e of E) { let n2 = 0; const h = []; for (let i = 0; i < k; i++) { const v = hit(e, l.p[2 * i], l.p[2 * i + 1]); h.push(v); if (v) n2++; } if (!n2) continue; if (e.t === 'rub') { for (let i = 0; i < k; i++) if (h[i]) m[i] = 0; } else if (any && m.some(v => v)) { for (let i = 0; i < k; i++) if (h[i]) m[i] = 1; } else if (n2 > k * 0.35) { m.fill(1); any = 1; } }
+    let run = []; const push = () => { if (run.length > 4) out.push({ p: run, small: l.small, kind: l.kind }); run = []; }; for (let i = 0; i < k; i++) if (m[i]) run.push(l.p[2 * i], l.p[2 * i + 1]); else push(); push(); }
+  return out;
+}
+export const hidden = (D, o) => D.lines.filter(l => l.need >= 0.05 && (l.kind !== 'around' || o.around === 'all' || l.need > 0.15));
+export function linePen(p, pen, ox = 0, oy = 0) { const n = p.length / 2; pen.moveTo(p[0] - ox, p[1] - oy); if (n < 3) { pen.lineTo(p[2] - ox, p[3] - oy); return; } pen.lineTo((p[0] + p[2]) / 2 - ox, (p[1] + p[3]) / 2 - oy); for (let i = 1; i < n - 1; i++) pen.quadraticCurveTo(p[2 * i] - ox, p[2 * i + 1] - oy, (p[2 * i] + p[2 * i + 2]) / 2 - ox, (p[2 * i + 1] + p[2 * i + 3]) / 2 - oy); pen.lineTo(p[2 * n - 2] - ox, p[2 * n - 1] - oy); }
+/* the page: the drawing with a little air around it */
+export function pageOf(D, runs, whole) { if (whole || !runs.length) return { x: 0, y: 0, w: D.w, h: D.h }; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of runs) for (let i = 0; i < r.p.length; i += 2) { const x = r.p[i], y = r.p[i + 1]; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } const m = Math.max(c - a, d - b) * 0.03 + 6; a = Math.floor(a - m); b = Math.floor(b - m); return { x: a, y: b, w: Math.ceil(c + m) - a, h: Math.ceil(d + m) - b }; }
+export const THIN = 0.66; // lines of a face are finer than the rest
+export function paths(P) { if (P.paths) return P.paths; const a = new Path2D(), b = new Path2D(); for (const r of P.runs) linePen(r.p, r.small ? b : a, P.x, P.y); return P.paths = [a, b]; }
+export function drawStencil(c, P, o) { c.save(); if (o.white !== false) { c.fillStyle = '#fff'; c.fillRect(0, 0, P.w, P.h); } c.strokeStyle = o.ink || '#111'; c.lineCap = c.lineJoin = 'round'; const [a, b] = paths(P), t = P.thick * P.mm; c.lineWidth = Math.max(o.min || 0, t); c.stroke(a); c.lineWidth = Math.max((o.min || 0) * 0.8, t * THIN); c.stroke(b); c.restore(); }
+export function stencilSVG(P, ink = '#111') { const a = svgPen(1), b = svgPen(1); for (const r of P.runs) linePen(r.p, r.small ? b : a, P.x, P.y); const t = P.thick * P.mm; return `<svg xmlns="http://www.w3.org/2000/svg" width="${(P.w / P.mm).toFixed(1)}mm" height="${(P.h / P.mm).toFixed(1)}mm" viewBox="0 0 ${P.w} ${P.h}"><g fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="${t.toFixed(2)}" d="${a.d}"/><path stroke-width="${(t * THIN).toFixed(2)}" d="${b.d}"/></g></svg>`; }

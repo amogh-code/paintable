@@ -1,0 +1,6 @@
+pencil.onnx      Informative Drawings (anime style), Caroline Chan, Fredo Durand, Phillip Isola, CVPR 2022. MIT licence.
+                 https://github.com/carolineec/informative-drawings , ONNX copy from https://huggingface.co/ipsilondev/informative-drawings-onnx
+thing.onnx       U-2-Net (small), Xuebin Qin and others. Apache License 2.0. https://github.com/xuebinqin/U-2-Net
+people.tflite    MediaPipe selfie multiclass segmentation. Apache License 2.0. https://ai.google.dev/edge/mediapipe
+find.tflite      EfficientDet-Lite0, from MediaPipe. Apache License 2.0.
+ort*             ONNX Runtime Web 1.31.1, Microsoft. MIT licence. https://github.com/microsoft/onnxruntime

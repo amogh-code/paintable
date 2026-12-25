@@ -14,7 +14,7 @@
 <header>
   <a class="logo" href="./">Paintable</a>
   <div class="views" role="tablist" aria-label="What to show">
-    <button role="tab" data-view="photo">Photo</button><button role="tab" data-view="outline">Outline</button><button role="tab" data-view="numbers">Numbers</button><button role="tab" data-view="finished">Finished</button>
+    <button role="tab" data-view="photo">Photo</button><button role="tab" data-view="stencil">Stencil</button><button role="tab" data-view="outline">Outline</button><button role="tab" data-view="numbers">Numbers</button><button role="tab" data-view="finished">Finished</button>
   </div>
   <button class="quiet" id="change">New picture</button>
 </header>
@@ -36,27 +36,33 @@
   </section>
   <aside>
     <div class="pane" data-pane="shapes">
-      <h2>Shapes</h2>
+      <h2><span class="not-st">Shapes</span><span class="only-st">Stencil</span></h2>
       <div class="row"><span>Paper</span><div class="seg" id="paper"><button data-v="A5">A5</button><button data-v="A4">A4</button><button data-v="A3">A3</button><button data-v="A2">A2</button></div></div>
-      <label class="slide"><span>Shapes</span><em>small</em><input type="range" id="brush" min="0" max="6" step="1"><em>big</em></label>
-      <label class="slide"><span>Colours</span><em>4</em><input type="range" id="colours" min="4" max="40" step="1"><em>40</em><output id="cout"></output></label>
-      <label class="slide only-outline"><span>Lines</span><em>all</em><input type="range" id="floor" min="0" max="10" step="1"><em>main</em></label>
-      <div class="row touch"><span>Touch up</span><div class="seg" id="touch"><button data-f="0.45">Finer here</button><button data-f="2.2">Simpler here</button><button data-f="0" id="untouch" hidden>Clear</button></div></div>
+      <label class="slide only-st"><span>Detail</span><em>less</em><input type="range" id="few" min="0" max="10" step="1"><em>more</em></label>
+      <label class="slide only-st"><span>Lines</span><em>thin</em><input type="range" id="thick" min="0" max="8" step="1"><em>thick</em></label>
+      <div class="row only-st"><span>Around</span><div class="seg" id="around"><button data-v="none">Nothing</button><button data-v="held">What they hold</button><button data-v="all">Everything</button></div></div>
+      <div class="row only-st"><span>Colour</span><div class="seg inks" id="sink"><button data-v="blue" aria-label="Blue lines"></button><button data-v="grey" aria-label="Grey lines"></button><button data-v="black" aria-label="Black lines"></button></div></div>
+      <div class="row touch only-st"><span>Touch up</span><div class="seg" id="rub"><button data-f="0.5">Rub out</button><button data-f="2">Bring back</button><button id="undo" hidden>Undo</button></div></div>
+      <p class="prog only-st" id="stcount"></p>
+      <label class="slide not-st"><span>Shapes</span><em>small</em><input type="range" id="brush" min="0" max="6" step="1"><em>big</em></label>
+      <label class="slide not-st"><span>Colours</span><em>4</em><input type="range" id="colours" min="4" max="40" step="1"><em>40</em><output id="cout"></output></label>
+      <label class="slide only-outline not-st"><span>Lines</span><em>all</em><input type="range" id="floor" min="0" max="10" step="1"><em>main</em></label>
+      <div class="row touch not-st"><span>Touch up</span><div class="seg" id="touch"><button data-f="0.45">Finer here</button><button data-f="2.2">Simpler here</button><button data-f="0" id="untouch" hidden>Clear</button></div></div>
     </div>
-    <div class="pane" data-pane="paints">
+    <div class="pane not-st" data-pane="paints">
       <h2>Your paints</h2>
       <div class="pots" id="mine"></div>
       <div class="row"><button class="line" id="addp">Add my paints</button><label class="check" id="mixl"><input type="checkbox" id="mix"><span>I can mix</span></label></div>
       <p class="need" id="need" hidden></p>
     </div>
-    <div class="pane" data-pane="key">
+    <div class="pane not-st" data-pane="key">
       <h2>Key</h2><div class="prog" id="prog"></div>
       <div class="key" id="key"></div>
     </div>
-    <div class="foot"><button class="go big" id="make">Trace and paint</button><p class="by">Built by Amogh Sai Krishnan. <a href="https://amogh-code.github.io/">All my cool projects</a></p></div>
+    <div class="foot"><button class="go big" id="make"><span class="not-st">Trace and paint</span><span class="only-st">Print or trace it</span></button><p class="by">Built by Amogh Sai Krishnan. <a href="https://amogh-code.github.io/">All my cool projects</a></p></div>
   </aside>
 </main>
-<nav class="tabs" aria-label="Panels"><button data-tab="shapes">Shapes</button><button data-tab="paints">Paints</button><button data-tab="key">Key</button><button class="go" id="make2">Trace it</button></nav>
+<nav class="tabs" aria-label="Panels"><button data-tab="shapes"><span class="not-st">Shapes</span><span class="only-st">Lines</span></button><button data-tab="paints" class="not-st">Paints</button><button data-tab="key" class="not-st">Key</button><button class="go" id="make2">Trace it</button></nav>
 
 <dialog id="dp" class="sheet" aria-labelledby="dph"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
   <h2 id="dph">Which paints do you have?</h2>
@@ -81,18 +87,18 @@
   <div class="ways">
     <article><svg viewBox="0 0 120 80"><rect x="34" y="8" width="52" height="64"/><g transform="translate(60 40)" class="me" data-w="46" data-h="58"></g></svg><h3>Print it</h3><p id="psize"></p>
       <div class="row"><span>My printer takes</span><div class="seg" id="printer"><button data-v="A4">A4</button><button data-v="Letter">Letter</button><button data-v="A3">A3</button></div></div>
-      <div class="row"><label class="check"><input type="checkbox" id="onum" checked><span>Numbers</span></label><label class="check"><input type="checkbox" id="omir"><span>Mirror</span></label><label class="check"><input type="checkbox" id="ogrid"><span>Grid</span></label><div class="seg inks" id="ink"><button data-v="blue" aria-label="Blue lines"></button><button data-v="grey" aria-label="Grey lines"></button><button data-v="black" aria-label="Black lines"></button></div></div>
+      <div class="row"><label class="check not-st"><input type="checkbox" id="onum" checked><span>Numbers</span></label><label class="check"><input type="checkbox" id="omir"><span>Mirror</span></label><label class="check"><input type="checkbox" id="ogrid"><span>Grid</span></label><div class="seg inks not-st" id="ink"><button data-v="blue" aria-label="Blue lines"></button><button data-v="grey" aria-label="Grey lines"></button><button data-v="black" aria-label="Black lines"></button></div></div>
       <button class="go" id="dopdf">Get the PDF</button></article>
     <article><svg viewBox="0 0 120 80"><rect x="22" y="12" width="76" height="50" rx="4"/><path d="M12 68h96"/><path d="M38 20l40-6 8 40-40 6z" class="w"/><g transform="translate(62 38) rotate(-8)" class="me" data-w="34" data-h="32"></g></svg><h3>Trace off this screen</h3><p>Lay thin paper on the screen. It glows through.</p><button class="go" id="dolight">Light up the screen</button></article>
     <article><svg viewBox="0 0 120 80"><rect x="46" y="6" width="28" height="48" rx="4"/><path d="M30 74l12-16h36l12 16z"/><g transform="translate(60 30)" class="me" data-w="24" data-h="36"></g></svg><h3>Trace through the camera</h3><p>Prop your phone above the canvas. See the lines on it as you draw.</p><button class="go" id="docam">Open the camera</button></article>
-    <article><svg viewBox="0 0 120 80"><path d="M60 10v36M46 34l14 14 14-14M28 56v14h64V56"/></svg><h3>Save it</h3><p>For a print shop, a projector or a drawing app.</p><div class="row"><button class="line" id="dopng">Numbered picture</button><button class="line" id="dofin">Finished picture</button><button class="line" id="dosvg">SVG</button></div></article>
+    <article><svg viewBox="0 0 120 80"><path d="M60 10v36M46 34l14 14 14-14M28 56v14h64V56"/></svg><h3>Save it</h3><p>For a print shop, a projector or a drawing app.</p><div class="row"><button class="line" id="dopng">Picture</button><button class="line not-st" id="dofin">Finished picture</button><button class="line" id="dosvg">SVG</button></div></article>
   </div>
 </dialog>
 
 <dialog id="dc" class="ask"><p id="dct"></p><div class="end"><button class="line" id="dcn"></button><button class="go" id="dcy"></button></div></dialog>
 
-<div class="over" id="light" hidden><canvas id="lcv"></canvas><div class="obar"><button id="lx">Close</button><button id="lnum">Numbers</button><button id="lflip">Mirror</button><button id="lfit">Fit</button><button class="go" id="llock">Lock</button></div><button class="unlock" id="lun" hidden>Hold to unlock</button></div>
-<div class="over cam" id="cam" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ccv"></canvas><div class="obar"><button id="cx">Close</button><button id="cnum">Numbers</button><button id="cink">White lines</button><button id="ctn">Turn</button><label>Lines <input type="range" id="cop" min="10" max="100" value="85"></label><button class="go" id="clock">Lock</button></div><button class="unlock" id="cun" hidden>Hold to unlock</button><p class="cmsg" id="cmsg" hidden></p></div>
+<div class="over" id="light" hidden><canvas id="lcv"></canvas><div class="obar"><button id="lx">Close</button><button id="lnum" class="not-st">Numbers</button><button id="lflip">Mirror</button><button id="lfit">Fit</button><button class="go" id="llock">Lock</button></div><button class="unlock" id="lun" hidden>Hold to unlock</button></div>
+<div class="over cam" id="cam" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ccv"></canvas><div class="obar"><button id="cx">Close</button><button id="cnum" class="not-st">Numbers</button><button id="cink">White lines</button><button id="ctn">Turn</button><label>Lines <input type="range" id="cop" min="10" max="100" value="85"></label><button class="go" id="clock">Lock</button></div><button class="unlock" id="cun" hidden>Hold to unlock</button><p class="cmsg" id="cmsg" hidden></p></div>
 <script type="module" src="js/studio.js"></script>
 <script src="https://amogh-code.github.io/signature.js" data-credit="off" defer></script>
 </body>

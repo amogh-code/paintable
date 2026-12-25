@@ -1,14 +1,17 @@
 /* Finds faces so eyes and lips get finer shapes than a wall does. Runs on this device; the picture is not sent anywhere. */
 let ready = null;
 const url = p => new URL('../vendor/face/' + p, import.meta.url).href;
+export const tasks = async () => [await import('../vendor/face/vision_bundle.mjs'), { wasmLoaderPath: url('vision_wasm_internal.js'), wasmBinaryPath: url('vision_wasm_internal.wasm') }];
 function load() {
   return ready || (ready = (async () => {
-    const { FaceLandmarker } = await import('../vendor/face/vision_bundle.mjs');
-    return FaceLandmarker.createFromOptions({ wasmLoaderPath: url('vision_wasm_internal.js'), wasmBinaryPath: url('vision_wasm_internal.wasm') },
+    const [{ FaceLandmarker }, files] = await tasks();
+    return FaceLandmarker.createFromOptions(files,
       { baseOptions: { modelAssetPath: url('face_landmarker.task'), delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 6, minFaceDetectionConfidence: 0.4 });
   })().catch(e => { ready = null; throw e; }));
 }
 export const warm = () => { load().catch(() => {}); };
+// one face, close up: every landmark, in the canvas's own dots
+export const faceIn = async cv => { const f = (await load()).detect(cv).faceLandmarks; if (!f.length) return null; const size = l => Math.hypot(l[10].x - l[152].x, l[10].y - l[152].y), mid = l => Math.hypot(l[4].x - 0.5, l[4].y - 0.5); const l = f.sort((a, b) => size(b) - mid(b) - (size(a) - mid(a)))[0]; return l.map(p => [p.x * cv.width, p.y * cv.height]); };
 const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
 const PARTS = [
   [[33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], 0.3, 1.45],
