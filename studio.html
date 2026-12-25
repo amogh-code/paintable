@@ -99,6 +99,12 @@
 
 <div class="over" id="light" hidden><canvas id="lcv"></canvas><div class="obar"><button id="lx">Close</button><button id="lnum" class="not-st">Numbers</button><button id="lflip">Mirror</button><button id="lfit">Fit</button><button class="go" id="llock">Lock</button></div><button class="unlock" id="lun" hidden>Hold to unlock</button></div>
 <div class="over cam" id="cam" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ccv"></canvas><div class="obar"><button id="cx">Close</button><button id="cnum" class="not-st">Numbers</button><button id="cink">White lines</button><button id="ctn">Turn</button><label>Lines <input type="range" id="cop" min="10" max="100" value="85"></label><button class="go" id="clock">Lock</button></div><button class="unlock" id="cun" hidden>Hold to unlock</button><p class="cmsg" id="cmsg" hidden></p></div>
+<script>
+/* No graphics chip for the pencils? Then ask for all the cores, which takes one quick reload the first time. */
+(async () => { if (self.crossOriginIsolated || self !== top || !navigator.serviceWorker) return; let ok = false; try { const a = navigator.gpu && await navigator.gpu.requestAdapter(); ok = !!a && a.features.has('shader-f16'); } catch {} if (ok) return;
+  try { if (sessionStorage.cores) return; sessionStorage.cores = 1; await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })); if (document.body.classList.contains('empty')) location.replace(SAME); } catch {} })();
+const SAME = location.href;
+</script>
 <script type="module" src="js/studio.js"></script>
 <script src="https://amogh-code.github.io/signature.js" data-credit="off" defer></script>
 </body>
