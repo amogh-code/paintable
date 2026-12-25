@@ -87,7 +87,7 @@ export async function makeStencil(work, part, say, small, all) {
 
 /* ---------- what shows, after the sliders and the rubber ---------- */
 export function visible(D, { few, around, edits }) { // few 0 (every line) .. 10 (hardly any)
-  const cut = 0.3 * Math.pow(2, (few - 5) / 1.7), out = [], held = around !== 'none', all = around === 'all';
+  const cut = 0.25 * Math.pow(2, (few - 5) / 1.7), out = [], held = around !== 'none', all = around === 'all';
   const E = edits.map(e => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of e.p) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return { ...e, a: a - e.r, b: b - e.r, c: c + e.r, d: d + e.r }; });
   const hit = (e, x, y) => { if (x < e.a || y < e.b || x > e.c || y > e.d) return false; const P = e.p, r2 = e.r * e.r; for (let i = 0; i < P.length; i++) { const [ax, ay] = P[Math.max(0, i - 1)], [bx, by] = P[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0; if ((ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2 < r2) return true; } return false; };
   for (const l of D.lines) { const k = l.p.length / 2, base = (l.kind === 'around' ? all && l.need >= cut * 0.8 : l.kind === 'held' ? held : l.need >= cut) ? 1 : 0; if (!base && !E.length) continue; const m = new Uint8Array(k).fill(base); let any = base;
