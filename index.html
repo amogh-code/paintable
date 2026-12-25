@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paintable: turn any picture into a painting you can do</title>
-<meta name="description" content="Give it any picture and show it your paints. It draws the outline, numbers every shape and tells you what to mix.">
-<meta property="og:title" content="Paintable"><meta property="og:description" content="Any picture becomes a numbered sheet, matched to the paints you own."><meta property="og:image" content="https://amogh-code.github.io/paintable/shots/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Give it any picture. Get a numbered sheet matched to your own paints, or a clean stencil to draw over.">
+<meta property="og:title" content="Paintable"><meta property="og:description" content="Any picture becomes a numbered sheet matched to the paints you own, or a clean stencil to draw over."><meta property="og:image" content="https://amogh-code.github.io/paintable/shots/cover.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="samples/hero.json" as="fetch" crossorigin>
@@ -15,8 +15,8 @@
 <section class="hero">
   <div class="say">
     <h1 id="h1" aria-label="Colour me in.">Colour<br>me in.</h1>
-    <p>Paintable turns any picture into numbered shapes, matched to the paints you own.</p>
-    <div class="act"><label class="go big">Use my picture<input type="file" accept="image/*" class="mypic" hidden></label><button class="line rest" id="rest" hidden>Paint the rest</button></div>
+    <p>Paintable turns any picture into numbered shapes, matched to the paints you own. Or into clean lines to draw over.</p>
+    <div class="act"><label class="go big">Paint my picture<input type="file" accept="image/*" class="mypic" hidden></label><label class="line big2">Make a stencil<input type="file" accept="image/*" class="mypic" data-make="stencil" hidden></label><button class="line rest" id="rest" hidden>Paint the rest</button></div>
   </div>
   <canvas id="hero" data-busy role="img" aria-label="Girl with a Pearl Earring as an unpainted numbered sheet. Rub over it to paint it."></canvas>
 </section>
@@ -46,10 +46,22 @@
     <figure><svg viewBox="0 0 200 150"><rect x="30" y="20" width="140" height="92" rx="7" class="f"/><path d="M14 122h172l-10 12H24z" class="p"/><path d="M58 30l84-8 10 82-84 8z" class="p glow"/><g class="draw" transform="translate(105 67) rotate(-6)" data-k=".72"></g></svg><figcaption>Lay thin paper on a glowing screen and trace.</figcaption></figure>
     <figure><svg viewBox="0 0 200 150"><path d="M36 138l22-38h84l22 38z" class="p"/><rect x="72" y="8" width="56" height="86" rx="8" class="f"/><rect x="77" y="17" width="46" height="66" class="p"/><g class="draw" transform="translate(100 50)" data-k=".48"></g><path d="M118 124l34-26 6 7-33 23-10 3z" class="p"/></svg><figcaption>Prop your phone above the canvas and draw over the lines you see.</figcaption></figure>
   </div>
-  <div class="act mid"><label class="go big">Use my picture<input type="file" accept="image/*" class="mypic" hidden></label><a class="line big2" href="studio.html?sample=pearl">Try it with her</a></div>
+  <div class="act mid"><label class="go big">Paint my picture<input type="file" accept="image/*" class="mypic" hidden></label><a class="line big2" href="studio.html?sample=pearl">Try it with her</a></div>
 </section>
 
-<section class="wave wash last"><i class="num">5</i>
+<section class="wave wash" id="stencil"><i class="num">5</i>
+  <div class="just">
+    <div class="tell">
+      <h2>Or keep just the lines.</h2>
+      <p class="one">A stencil has no numbers and no paint. It finds the people, leaves out the clutter behind them, and gives you clean, even lines to draw over.</p>
+      <div class="act"><label class="go big">Make a stencil<input type="file" accept="image/*" class="mypic" data-make="stencil" hidden></label></div>
+      <div class="thumbs" id="sthumbs"><button data-n="moon" aria-label="An astronaut"></button><button data-n="irises" aria-label="Flowers"></button></div>
+    </div>
+    <div class="wipe" id="swipe"><canvas data-busy></canvas><input type="range" min="0" max="100" value="50" aria-label="Slide between the picture and its stencil"></div>
+  </div>
+</section>
+
+<section class="wave last"><i class="num">6</i>
   <now-you-know>
     <h2>Now you know:</h2>
     <p>Twenty-three flat colours are enough for a Vermeer. Your eye blends the rest.</p>
@@ -58,9 +70,9 @@
   </now-you-know>
   <div class="folds">
     <details><summary>For a better painting</summary><ul><li>Pick a picture with clear light and one main thing in it. Crop close.</li><li>Photograph paints in daylight, with a bit of white paper in the frame.</li><li>Mix one number at a time and paint every shape with that number.</li><li>Test a dab and let it dry. Acrylics dry darker.</li><li>A bigger sheet holds more shapes. Faces are happiest on A3.</li></ul></details>
-    <details><summary>How it works</summary><ul><li>It calms the picture into flat patches, but keeps edges sharp.</li><li>It tries hundreds of mixes of your paints and keeps the ones that bring the picture closest.</li><li>Mixing follows Kubelka and Munk, the 1931 paint formula, so blue and yellow make green.</li><li>Shapes too small for a brush join their neighbour. Small things that matter, like an earring, stay.</li><li>Everything runs on your device. Your pictures are never uploaded.</li></ul></details>
-    <details><summary>What it can't do</summary><ul><li>Recipes are a starting point. Brands differ in strength, and it does not know yours.</li><li>Screens and cameras shift colour, so a photo of paint is close, not exact.</li><li>Very busy or blurry pictures make busy sheets. Try bigger shapes.</li><li>Tracing through the camera needs a steady stand.</li></ul></details>
-    <details><summary>Pictures and tools used</summary><ul><li>Johannes Vermeer, Girl with a Pearl Earring, about 1665. Public domain.</li><li>Vincent van Gogh, Irises, 1890. The Met, open access.</li><li>The cat is Chelsea, by Stéfan van der Walt. CC0.</li><li><a href="https://github.com/rvanwijnen/spectral.js">spectral.js</a> for paint mixing data and <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a> for finding faces.</li></ul></details>
+    <details><summary>How it works</summary><ul><li>It calms the picture into flat patches, but keeps edges sharp.</li><li>It tries hundreds of mixes of your paints and keeps the ones that bring the picture closest.</li><li>Mixing follows Kubelka and Munk, the 1931 paint formula, so blue and yellow make green.</li><li>Shapes too small for a brush join their neighbour. Small things that matter, like an earring, stay.</li><li>For a stencil it finds each person, draws them, then draws every head again from close up and joins the strokes into long, even lines.</li><li>Everything runs on your device. Your pictures are never uploaded.</li></ul></details>
+    <details><summary>What it can't do</summary><ul><li>Recipes are a starting point. Brands differ in strength, and it does not know yours.</li><li>Screens and cameras shift colour, so a photo of paint is close, not exact.</li><li>Very busy or blurry pictures make busy sheets. Try bigger shapes.</li><li>Tracing through the camera needs a steady stand.</li><li>Stencils like clear photos of people best. Fingers, toes, small faces far away and fur come out rough, so there is a rubber to tidy them.</li></ul></details>
+    <details><summary>Pictures and tools used</summary><ul><li>Johannes Vermeer, Girl with a Pearl Earring, about 1665. Public domain.</li><li>Vincent van Gogh, Irises, 1890. The Met, open access.</li><li>The cat is Chelsea, by Stéfan van der Walt. CC0.</li><li>Buzz Aldrin on the Moon, 1969, photographed by Neil Armstrong. NASA, public domain.</li><li><a href="https://github.com/rvanwijnen/spectral.js">spectral.js</a> for paint mixing data, <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a> for finding people and faces, <a href="https://github.com/carolineec/informative-drawings">Informative Drawings</a> and <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a> for the stencil.</li></ul></details>
   </div>
 </section>
 <script type="module" src="js/start.js"></script>

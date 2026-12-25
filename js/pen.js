@@ -1,0 +1,2 @@
+/* A smooth line through a list of points: x, y, x, y ... on a canvas, a Path2D or an SVG pen. */
+export function linePen(p, pen, ox = 0, oy = 0) { const n = p.length / 2; pen.moveTo(p[0] - ox, p[1] - oy); if (n < 3) { pen.lineTo(p[2] - ox, p[3] - oy); return; } pen.lineTo((p[0] + p[2]) / 2 - ox, (p[1] + p[3]) / 2 - oy); for (let i = 1; i < n - 1; i++) pen.quadraticCurveTo(p[2 * i] - ox, p[2 * i + 1] - oy, (p[2 * i] + p[2 * i + 2]) / 2 - ox, (p[2 * i + 1] + p[2 * i + 3]) / 2 - oy); pen.lineTo(p[2 * n - 2] - ox, p[2 * n - 1] - oy); }

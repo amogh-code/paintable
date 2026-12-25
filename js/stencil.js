@@ -1,6 +1,6 @@
 /* Picture in, clean lines out. Finds the people, draws them, then draws each head again from close up. Nothing is uploaded. */
 import { faceIn, tasks } from './faces.js';
-import { svgPen } from './sheet.js';
+import { svgPen } from './sheet.js'; import { linePen } from './pen.js';
 const here = p => new URL('../vendor/line/' + p, import.meta.url).href;
 /* big files are fetched once and kept on this device */
 async function keep(name, on) {
@@ -24,6 +24,9 @@ function load(say) {
 }
 const box = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const rest = () => new Promise(r => setTimeout(r));
+
+/* the main thing in a part of the picture, 0..255 */
+async function standsOut(c, x, y, w, h) { const [, g] = box(320, 320); g.imageSmoothingQuality = 'high'; g.drawImage(c, x, y, w, h, 0, 0, 320, 320); const px = g.getImageData(0, 0, 320, 320).data, model = tools.thing ? null : await keep('thing.onnx'); tools.thing = true; return (await ask({ do: 'main', rgba: px, model, W: w, H: h }, model ? [px.buffer, model] : [px.buffer])).map; }
 
 /* what every spot is: 0 nothing, 1 hair, 2 skin, 3 face, 4 clothes, 5 things worn */
 function whatIsWhat(work, w, h, found, whole) {
@@ -49,16 +52,23 @@ function headsIn(cls, w, h) { // islands of hair and face
    all: draw the whole picture; otherwise only the people and what is close to them, from nearer by. Lines come back in work's own dots. */
 export async function makeStencil(work, part, say, small, all) {
   await load(say); const [c00, g00] = box(work.width, work.height); g00.drawImage(work, 0, 0); say('Finding the people'); await rest();
-  let found = tools.find.detect(c00).detections.map(d => d.boundingBox); const tall = Math.max(0, ...found.map(b => b.height)); found = found.filter(b => b.height > tall * 0.22);
+  let found = tools.find.detect(c00).detections.map(d => ({ ...d.boundingBox, sure: d.categories[0].score })); const tall = Math.max(0, ...found.map(b => b.height)); found = found.filter(b => b.height > tall * 0.22);
   let R = [0, 0, work.width, work.height]; if (found.length && !all) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const z = 420 / Math.max(work.width, work.height), [cs, gs] = box(Math.round(work.width * z), Math.round(work.height * z)); gs.imageSmoothingQuality = 'high'; gs.drawImage(work, 0, 0, cs.width, cs.height);
-    const rough = whatIsWhat(cs, cs.width, cs.height, found.map(b => ({ originX: b.originX * z, originY: b.originY * z, width: b.width * z, height: b.height * z })), true); for (const f of found) { a = Math.min(a, f.originX); b = Math.min(b, f.originY); c = Math.max(c, f.originX + f.width); d = Math.max(d, f.originY + f.height); }
+    const rough = whatIsWhat(cs, cs.width, cs.height, found.map(b => ({ originX: b.originX * z, originY: b.originY * z, width: b.width * z, height: b.height * z })), true), full = f => { let n = 0, m = 0; for (let y = Math.max(0, f.originY * z | 0); y < Math.min(cs.height, (f.originY + f.height) * z); y++) for (let x = Math.max(0, f.originX * z | 0); x < Math.min(cs.width, (f.originX + f.width) * z); x++) { m++; if (rough[y * cs.width + x]) n++; } return n / (m || 1); }, best = Math.max(...found.map(f => f.sure));
+    found = found.filter(f => f.sure > best * 0.5 || full(f) > 0.15); for (const f of found) { a = Math.min(a, f.originX); b = Math.min(b, f.originY); c = Math.max(c, f.originX + f.width); d = Math.max(d, f.originY + f.height); }
     for (const f of found) for (let y = 0; y < cs.height; y++) for (let x = 0; x < cs.width; x++) if (rough[y * cs.width + x]) { const X = x / z, Y = y / z; if (X < f.originX - f.width * 0.3 || X > f.originX + f.width * 1.3 || Y < f.originY - f.height * 0.35 || Y > f.originY + f.height * 1.3) continue; if (X < a) a = X; if (X > c) c = X; if (Y < b) b = Y; if (Y > d) d = Y; } const mx = Math.max((c - a) * 0.16, (d - b) * 0.1), my = Math.max((d - b) * 0.09, (c - a) * 0.05); R = [Math.max(0, a - mx), Math.max(0, b - my), Math.min(work.width, c + mx), Math.min(work.height, d + my)]; }
   const S = (small ? 1150 : 1400) / Math.max(R[2] - R[0], R[3] - R[1]), w = Math.round((R[2] - R[0]) * S), h = Math.round((R[3] - R[1]) * S), [c0, g0] = box(w, h); g0.save(); part(g0, R[0], R[1], S); g0.restore();
   found = found.map(b => ({ originX: (b.originX - R[0]) * S, originY: (b.originY - R[1]) * S, width: b.width * S, height: b.height * S })); await rest();
-  const cls = found.length ? whatIsWhat(c0, w, h, found) : new Uint8Array(w * h); await rest(); let some = 0; for (let i = 0; i < cls.length; i += 7) if (cls[i]) some++; const people = some * 7 > w * h * 0.004;
+  const cls = found.length ? whatIsWhat(c0, w, h, found) : new Uint8Array(w * h); await rest();
+  for (const b of found) { // odd clothes, like a space suit or a costume, hide a person: then take what stands out in that spot
+    const m = 0.08 * Math.max(b.width, b.height), x0 = Math.max(0, Math.round(b.originX - m)), y0 = Math.max(0, Math.round(b.originY - m)), bw = Math.min(w, Math.round(b.originX + b.width + m)) - x0, bh = Math.min(h, Math.round(b.originY + b.height + m)) - y0; let mine = 0, its = 0, both = 0; for (let y = 0; y < bh; y += 2) for (let x = 0; x < bw; x += 2) if (cls[(y0 + y) * w + x0 + x]) mine++;
+    if (bw < 60 || bh < 60 || mine * 4 > 0.36 * b.width * b.height) continue; const o = await standsOut(c0, x0, y0, bw, bh); for (let y = 0; y < bh; y += 2) for (let x = 0; x < bw; x += 2) if (o[y * bw + x] > 128) { its++; if (cls[(y0 + y) * w + x0 + x]) both++; }
+    if (its > 1.4 * mine && both > 0.55 * mine) for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = (y0 + y) * w + x0 + x; if (o[y * bw + x] > 128 && !cls[i]) cls[i] = 4; }
+  }
+  let some = 0; for (let i = 0; i < cls.length; i += 7) if (cls[i]) some++; const people = some * 7 > w * h * 0.004;
   say('Drawing'); const long = small ? 768 : 1024, k = long / Math.max(w, h), lw = Math.max(64, Math.round(w * k / 8) * 8), lh = Math.max(64, Math.round(h * k / 8) * 8), [, g1] = box(lw, lh); g1.imageSmoothingQuality = 'high'; g1.drawImage(c0, 0, 0, lw, lh);
   const px = g1.getImageData(0, 0, lw, lh).data, { map: line } = await ask({ do: 'look', rgba: px, w: lw, h: lh, W: w, H: h }, [px.buffer]); let sal = null;
-  if (!people) { const [, g2] = box(320, 320); g2.imageSmoothingQuality = 'high'; g2.drawImage(c0, 0, 0, 320, 320); const p2 = g2.getImageData(0, 0, 320, 320).data, model = tools.thing ? null : await keep('thing.onnx'); tools.thing = true; sal = (await ask({ do: 'main', rgba: p2, model, W: w, H: h }, model ? [p2.buffer, model] : [p2.buffer])).map; }
+  if (!people) sal = await standsOut(c0, 0, 0, w, h);
   const heads = []; if (people) { const list = headsIn(cls, w, h); let i = 0; for (const H of list) { i++; say(list.length > 1 ? `Drawing face ${i} of ${list.length}` : 'Drawing the face'); await rest();
     const [x, y, bw, bh] = H.box, side = Math.min(Math.max(bw, bh) * 1.36, w, h), x0 = Math.max(0, Math.min(w - side, x + bw / 2 - side / 2)), y0 = Math.max(0, Math.min(h - side, y + bh / 2 - side / 2)), D = small ? 448 : 512, [c3, g3] = box(D, D); g3.save(); part(g3, R[0] + x0 / S, R[1] + y0 / S, S * D / side); g3.restore();
     let face = null; if (H.face > 0.1) try { face = await faceIn(c3); } catch {} const parts = closeUp(c3, D), rgba = g3.getImageData(0, 0, D, D).data, copy = rgba.slice(), { map } = await ask({ do: 'look', rgba: copy, w: D, h: D, W: D, H: D }, [copy.buffer]);
@@ -79,7 +89,7 @@ export function visible(D, { few, around, edits }) { // few 0 (every line) .. 10
   return out;
 }
 export const hidden = (D, o) => D.lines.filter(l => l.need >= 0.05 && (l.kind !== 'around' || o.around === 'all' || l.need > 0.15));
-export function linePen(p, pen, ox = 0, oy = 0) { const n = p.length / 2; pen.moveTo(p[0] - ox, p[1] - oy); if (n < 3) { pen.lineTo(p[2] - ox, p[3] - oy); return; } pen.lineTo((p[0] + p[2]) / 2 - ox, (p[1] + p[3]) / 2 - oy); for (let i = 1; i < n - 1; i++) pen.quadraticCurveTo(p[2 * i] - ox, p[2 * i + 1] - oy, (p[2 * i] + p[2 * i + 2]) / 2 - ox, (p[2 * i + 1] + p[2 * i + 3]) / 2 - oy); pen.lineTo(p[2 * n - 2] - ox, p[2 * n - 1] - oy); }
+export { linePen };
 /* the page: the drawing with a little air around it */
 export function pageOf(D, runs, whole) { if (whole || !runs.length) return { x: 0, y: 0, w: D.w, h: D.h }; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const r of runs) for (let i = 0; i < r.p.length; i += 2) { const x = r.p[i], y = r.p[i + 1]; if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; } const m = Math.max(c - a, d - b) * 0.03 + 6; a = Math.floor(a - m); b = Math.floor(b - m); return { x: a, y: b, w: Math.ceil(c + m) - a, h: Math.ceil(d + m) - b }; }
 export const THIN = 0.66; // lines of a face are finer than the rest
