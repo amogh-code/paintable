@@ -239,7 +239,7 @@ export function draw(q) {
     if (o.straight < 0.45 && o.len < 90 && o.turn > 2.5) { o.calm = 1.5; continue; } // a button, a buckle
     if (o.len < 30 && e[0] !== e[1]) o.calm = 0.6; const shake = o.turn / Math.max(1, o.len / 30); o.calm /= 1 + Math.max(0, shake - 0.95); }
   for (const o of out) { const L = Math.sqrt(o.len / 45), c = o.calm / (1 + Math.max(0, o.crowd - 2) * 1.2);
-    if (o.hull) o.need = 0.9; else if (o.kind === 'edge') o.need = o.r * 14 * Math.min(1.6, L) + 0.25; else if (o.kind === 'skin') o.need = o.r * 9 * Math.min(1.5, L); else if (o.kind === 'inside') o.need = o.r * (people ? 6.4 : 8) * Math.min(1.8, L) * c * Math.min(1, o.len / 20);
+    if (o.hull) o.need = 0.9; else if (o.kind === 'edge') o.need = o.r * 14 * Math.min(1.6, L) + 0.25; else if (o.kind === 'skin') o.need = o.r * 9 * Math.min(1.5, L) * (o.len < 24 ? Math.max(0.4, Math.min(1, (o.r - 0.05) / 0.025)) : 1); // faint little marks on skin are shine, not fingers else if (o.kind === 'inside') o.need = o.r * (people ? 6.4 : 8) * Math.min(1.8, L) * c * Math.min(1, o.len / 20);
     else { o.held = o.len > 80 && o.r > 0.04 && o.straight > 0.996 && o.turn < 0.35 + o.len / 700; o.need = o.r * 5 * Math.min(2, L) * c; } }
   // things held or leaned on: straight lines that meet a hand, or both sides of one object, and whatever carries on from them
   const skin = new Float32Array(n); for (let i = 0; i < n; i++) skin[i] = cls[i] === 2 ? 1 : 0; const bare = blur(skin, w, h, 14 * U), span = p => { const dx = p[p.length - 2] - p[0], dy = p[p.length - 1] - p[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l, l]; };
