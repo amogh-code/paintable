@@ -68,6 +68,7 @@ dialog{border:0;padding:0;color:inherit;background:#fff;border-radius:18px;max-w
   aside{width:auto;border-left:0;border-top:1.5px solid var(--soft)}.foot{display:none}
   .pane,.pane[data-pane=key]{display:none;border:0;padding:10px 16px 8px}.pane h2{display:none}.pane.on{display:block}.pane[data-pane=key].on{display:flex;flex:none;height:216px;min-height:0}.prog{margin:0 0 6px}
   .key{margin:0 -16px;padding:0 16px 8px}#mine{max-height:112px;margin-bottom:6px}
+  .v-stencil .pane[data-pane=shapes].on{display:flex;flex-direction:column;flex:none;max-height:46vh;overflow:auto;overscroll-behavior:contain}.v-stencil .pane .soon{order:-1}.v-stencil .pane .late{order:2}.v-stencil .pane .last{order:3}.v-stencil #stcount{order:4}
   .tabs{display:flex;align-items:center;gap:2px;padding:6px 12px calc(6px + env(safe-area-inset-bottom)) 58px;border-top:1.5px solid var(--soft);min-height:62px}.tabs button:not(.go){flex:1;min-height:48px;font-weight:650;border-radius:10px}.tabs button[aria-pressed=true]{background:var(--soft)}.tabs .go{padding:0 16px;margin-left:6px;min-height:48px}
   .hint{max-width:calc(100% - 32px);bottom:12px;width:max-content}
   dialog.sheet{width:100vw;max-width:100vw;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom))}.sheet h2{font-size:28px;margin-bottom:14px}

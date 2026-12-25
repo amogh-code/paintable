@@ -37,12 +37,12 @@
   <aside>
     <div class="pane" data-pane="shapes">
       <h2><span class="not-st">Shapes</span><span class="only-st">Stencil</span></h2>
-      <div class="row"><span>Paper</span><div class="seg" id="paper"><button data-v="A5">A5</button><button data-v="A4">A4</button><button data-v="A3">A3</button><button data-v="A2">A2</button></div></div>
+      <div class="row last"><span>Paper</span><div class="seg" id="paper"><button data-v="A5">A5</button><button data-v="A4">A4</button><button data-v="A3">A3</button><button data-v="A2">A2</button></div></div>
       <label class="slide only-st"><span>Detail</span><em>less</em><input type="range" id="few" min="0" max="10" step="1"><em>more</em></label>
       <label class="slide only-st"><span>Lines</span><em>thin</em><input type="range" id="thick" min="0" max="8" step="1"><em>thick</em></label>
       <div class="row only-st"><span>Around</span><div class="seg" id="around"><button data-v="none">Nothing</button><button data-v="held">What they hold</button><button data-v="all">Everything</button></div></div>
-      <div class="row only-st"><span>Colour</span><div class="seg inks" id="sink"><button data-v="blue" aria-label="Blue lines"></button><button data-v="grey" aria-label="Grey lines"></button><button data-v="black" aria-label="Black lines"></button></div></div>
-      <div class="row touch only-st"><span>Touch up</span><div class="seg" id="rub"><button data-f="0.5">Rub out</button><button data-f="2">Bring back</button><button id="undo" hidden>Undo</button></div></div>
+      <div class="row only-st late"><span>Colour</span><div class="seg inks" id="sink"><button data-v="blue" aria-label="Blue lines"></button><button data-v="grey" aria-label="Grey lines"></button><button data-v="black" aria-label="Black lines"></button></div></div>
+      <div class="row touch only-st soon"><span>Touch up</span><div class="seg" id="rub"><button data-f="0.5">Rub out</button><button data-f="2">Bring back</button><button id="undo" hidden>Undo</button></div></div>
       <p class="prog only-st" id="stcount"></p>
       <label class="slide not-st"><span>Shapes</span><em>small</em><input type="range" id="brush" min="0" max="6" step="1"><em>big</em></label>
       <label class="slide not-st"><span>Colours</span><em>4</em><input type="range" id="colours" min="4" max="40" step="1"><em>40</em><output id="cout"></output></label>
@@ -62,7 +62,7 @@
     <div class="foot"><button class="go big" id="make"><span class="not-st">Trace and paint</span><span class="only-st">Print or trace it</span></button><p class="by">Built by Amogh Sai Krishnan. <a href="https://amogh-code.github.io/">All my cool projects</a></p></div>
   </aside>
 </main>
-<nav class="tabs" aria-label="Panels"><button data-tab="shapes"><span class="not-st">Shapes</span><span class="only-st">Lines</span></button><button data-tab="paints" class="not-st">Paints</button><button data-tab="key" class="not-st">Key</button><button class="go" id="make2">Trace it</button></nav>
+<nav class="tabs" aria-label="Panels"><button data-tab="shapes"><span class="not-st">Shapes</span><span class="only-st">Adjust</span></button><button data-tab="paints" class="not-st">Paints</button><button data-tab="key" class="not-st">Key</button><button class="go" id="make2">Trace it</button></nav>
 
 <dialog id="dp" class="sheet" aria-labelledby="dph"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
   <h2 id="dph">Which paints do you have?</h2>
